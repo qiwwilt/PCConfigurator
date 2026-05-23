@@ -1,0 +1,10 @@
+bin/
+obj/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.user
+*.suo
+*.cache
+*.log
+launchSettings.json

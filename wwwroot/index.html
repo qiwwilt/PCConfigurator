@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PC Configurator — Сравнение сборок</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            color: rgba(255,255,255,0.9);
+            margin-top: 10px;
+        }
+
+        .builds-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .build-card {
+            background: white;
+            border-radius: 25px;
+            padding: 25px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            transition: transform 0.3s;
+        }
+
+        .build-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .build-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            text-align: center;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+            border-bottom: 3px solid #667eea;
+            color: #333;
+        }
+
+        .component-group {
+            margin-bottom: 20px;
+        }
+
+        .component-group label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #555;
+        }
+
+        .component-group select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 14px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .component-group select:hover {
+            border-color: #667eea;
+        }
+
+        .build-price {
+            text-align: center;
+            font-size: 1.3rem;
+            font-weight: bold;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 12px;
+            margin: 20px 0;
+        }
+
+        .btn-update {
+            width: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 10px;
+        }
+
+        .btn-update:hover {
+            transform: scale(1.02);
+            box-shadow: 0 5px 15px rgba(102,126,234,0.4);
+        }
+
+        .btn-compare {
+            width: 100%;
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 14px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .btn-compare:hover {
+            background: #218838;
+            transform: scale(1.02);
+        }
+
+        .btn-update:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .comparison-card {
+            background: white;
+            border-radius: 25px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            display: none;
+}
+
+        .comparison-card.show {
+            display: block;
+            animation: fadeInUp 0.5s ease;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .comparison-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 25px;
+            color: #333;
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .comparison-table th,
+        .comparison-table td {
+            padding: 12px;
+            text-align: center;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .comparison-table th {
+            background: #f8f9fa;
+            font-weight: bold;
+            color: #555;
+        }
+
+        .comparison-table td:first-child {
+            font-weight: bold;
+            background: #f8f9fa;
+            text-align: left;
+        }
+
+        .winner {
+            background: #d4edda;
+            font-weight: bold;
+        }
+
+        .marketplace-links {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 5px;
+        }
+
+        .marketplace-link {
+            background: #667eea;
+            color: white;
+            text-decoration: none;
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-size: 0.7rem;
+            transition: all 0.3s;
+        }
+
+        .marketplace-link:hover {
+            background: #5a67d8;
+        }
+
+        .footer {
+            text-align: center;
+            color: rgba(255,255,255,0.7);
+            margin-top: 30px;
+        }
+
+        @media (max-width: 900px) {
+            .builds-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🖥️  Сравнение сборок ПК</h1>
+            <p>Собери два компьютера и нажми кнопку "Сравнить"</p>
+        </div>
+
+        <div class="builds-container">
+            <!-- Сборка 1 -->
+            <div class="build-card">
+                <div class="build-title">🟦  СБОРКА 1</div>
+                <div class="component-group">
+                    <label>⚡ Процессор (CPU)</label>
+                    <select id="cpu1"></select>
+                </div>
+                <div class="component-group">
+                    <label>🎮 Видеокарта (GPU)</label>
+                    <select id="gpu1"></select>
+                </div>
+                <div class="component-group">
+                    <label>💾  Оперативная память (RAM)</label>
+                    <select id="ram1"></select>
+                </div>
+                <div class="component-group">
+                    <label>💽  Накопитель (SSD)</label>
+                    <select id="storage1"></select>
+                </div>
+                <div class="build-price" id="price1">0 ₽</div>
+                <button class="btn-update" id="updateBtn1">🔄  Обновить сборку 1</button>
+            </div>
+
+            <!-- Сборка 2 -->
+            <div class="build-card">
+                <div class="build-title">🟥  СБОРКА 2</div>
+                <div class="component-group">
+                    <label>⚡ Процессор (CPU)</label>
+                    <select id="cpu2"></select>
+                </div>
+                <div class="component-group">
+                    <label>🎮 Видеокарта (GPU)</label>
+                    <select id="gpu2"></select>
+                </div>
+                <div class="component-group">
+                    <label>💾  Оперативная память (RAM)</label>
+                    <select id="ram2"></select>
+                </div>
+                <div class="component-group">
+<label>💽  Накопитель (SSD)</label>
+                    <select id="storage2"></select>
+                </div>
+                <div class="build-price" id="price2">0 ₽</div>
+                <button class="btn-update" id="updateBtn2">🔄  Обновить сборку 2</button>
+            </div>
+        </div>
+
+        <!-- Кнопка сравнения -->
+        <button class="btn-compare" id="compareBtn">📊  СРАВНИТЬ СБОРКИ</button>
+
+        <!-- Результат сравнения -->
+        <div class="comparison-card" id="comparisonCard">
+            <div class="comparison-title">📊  СРАВНЕНИЕ СБОРОК</div>
+            <div id="comparisonContent"></div>
+        </div>
+
+        <div class="footer">
+            <p>🔗  Сначала обнови обе сборки, затем нажми "Сравнить"</p>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:5279/api';
+        let token = null;
+
+        let build1 = null;
+        let build2 = null;
+
+        async function apiRequest(endpoint, options = {}) {
+            const response = await fetch(`${API_URL}${endpoint}`, {
+                ...options,
+                headers: {
+                    'Content-Type': 'application/json',
+                    ...(token && { 'Authorization': `Bearer ${token}` }),
+                    ...options.headers
+                }
+            });
+            if (!response.ok) {
+                const error = await response.json().catch(() => ({ message: `Ошибка ${response.status}` }));
+                throw new Error(error.message || 'Ошибка запроса');
+            }
+            return response.json();
+        }
+
+        async function loadComponents() {
+            const types = ['CPU', 'GPU', 'RAM', 'Storage'];
+            const selects = {
+                CPU: ['cpu1', 'cpu2'],
+                GPU: ['gpu1', 'gpu2'],
+                RAM: ['ram1', 'ram2'],
+                Storage: ['storage1', 'storage2']
+            };
+            
+            for (const type of types) {
+                const components = await apiRequest(`/build/components/${type}`);
+                for (const selectId of selects[type]) {
+                    const select = document.getElementById(selectId);
+                    select.innerHTML = '';
+                    for (let comp of components) {
+                        const option = document.createElement('option');
+                        option.value = comp.id;
+                        option.textContent = `${comp.name} - ${comp.price.toLocaleString()} ₽`;
+                        select.appendChild(option);
+                    }
+                }
+            }
+        }
+
+        async function registerAndLogin() {
+            try {
+                await apiRequest('/auth/register', {
+                    method: 'POST',
+                    body: JSON.stringify({ username: 'demo_user', email: 'demo@example.com', password: 'demo123' })
+                });
+            } catch (e) {}
+            const loginData = await apiRequest('/auth/login', {
+                method: 'POST',
+                body: JSON.stringify({ username: 'demo_user', password: 'demo123' })
+            });
+            token = loginData.token;
+        }
+
+        async function updateBuild(buildNumber) {
+            const cpuId = parseInt(document.getElementById(`cpu${buildNumber}`).value);
+            const gpuId = parseInt(document.getElementById(`gpu${buildNumber}`).value);
+            const ramId = parseInt(document.getElementById(`ram${buildNumber}`).value);
+            const storageId = parseInt(document.getElementById(`storage${buildNumber}`).value);
+            
+            const btn = document.getElementById(`updateBtn${buildNumber}`);
+            const originalText = btn.textContent;
+            btn.textContent = '⏳ Сборка...';
+            btn.disabled = true;
+            
+            try {
+                const result = await apiRequest('/build/create', {
+                    method: 'POST',
+                    body: JSON.stringify({ cpuId, gpuId, ramId, storageId })
+
+});
+                
+                if (buildNumber === 1) build1 = result;
+                else build2 = result;
+                
+                document.getElementById(`price${buildNumber}`).innerHTML = `${result.totalPrice.toLocaleString()} ₽`;
+                
+                alert(`Сборка ${buildNumber} обновлена! Цена: ${result.totalPrice.toLocaleString()} ₽`);
+            } catch (error) {
+                alert('Ошибка: ' + error.message);
+            } finally {
+                btn.textContent = originalText;
+                btn.disabled = false;
+            }
+        }
+
+        function compareBuilds() {
+            if (!build1 || !build2) {
+                alert('Сначала обновите обе сборки (нажмите "Обновить сборку 1" и "Обновить сборку 2")');
+                return;
+            }
+            
+            const price1 = build1.totalPrice;
+            const price2 = build2.totalPrice;
+            const priceWinner = price1 < price2 ? '🏆 СБОРКА 1 ДЕШЕВЛЕ' : (price2 < price1 ? '🏆 СБОРКА 2 ДЕШЕВЛЕ' : '🤝  ЦЕНЫ РАВНЫ');
+            
+            const components = [
+                { name: 'Процессор', comp1: build1.cpu, comp2: build2.cpu },
+                { name: 'Видеокарта', comp1: build1.gpu, comp2: build2.gpu },
+                { name: 'Оперативная память', comp1: build1.ram, comp2: build2.ram },
+                { name: 'Накопитель', comp1: build1.storage, comp2: build2.storage }
+            ];
+            
+            let rowsHtml = '';
+            for (let comp of components) {
+                const price1val = comp.comp1.price;
+                const price2val = comp.comp2.price;
+                rowsHtml += `
+                    <tr>
+                        <td>${comp.name}</td>
+                        <td class="${price1val < price2val ? 'winner' : ''}">${comp.comp1.name}<br>${price1val.toLocaleString()} ₽</td>
+                        <td class="${price2val < price1val ? 'winner' : ''}">${comp.comp2.name}<br>${price2val.toLocaleString()} ₽</td>
+                    </td>
+                `;
+            }
+            
+            rowsHtml += `
+                <tr class="winner">
+                    <td><strong>💰 ИТОГО</strong></td>
+                    <td><strong>${price1.toLocaleString()} ₽</strong></td>
+                    <td><strong>${price2.toLocaleString()} ₽</strong></td>
+                 </tr>
+                 <tr>
+                    <td>📊  РЕЗУЛЬТАТ</td>
+                    <td colspan="2" style="text-align: center; background: #e8f4e8; font-weight: bold; font-size: 1.2rem;">${priceWinner}</td>
+                 </tr>
+            `;
+            
+            document.getElementById('comparisonContent').innerHTML = `
+                <table class="comparison-table">
+                    <thead>
+                        <tr><th></th><th>🟦  СБОРКА 1</th><th>🟥  СБОРКА 2</th></tr>
+                    </thead>
+                    <tbody>
+                        ${rowsHtml}
+                    </tbody>
+                </table>
+            `;
+            document.getElementById('comparisonCard').classList.add('show');
+            document.getElementById('comparisonCard').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        async function init() {
+            await loadComponents();
+            await registerAndLogin();
+            
+            document.getElementById('updateBtn1').onclick = () => updateBuild(1);
+            document.getElementById('updateBtn2').onclick = () => updateBuild(2);
+            document.getElementById('compareBtn').onclick = compareBuilds;
+        }
+        
+        init();
+    </script>
+</body>
+</html>
